@@ -4,6 +4,7 @@ initial/medial/final forms, so reshaped presentation forms (arabic_reshaper)
 render blank in PIL/ffmpeg. This module shapes with HarfBuzz (uharfbuzz)
 and rasterizes glyphs with FreeType, giving correctly connected Persian.
 """
+import re
 import numpy as np
 import freetype
 import uharfbuzz as hb
@@ -28,7 +29,26 @@ def metrics(size):
     f = _face(size)
     return f.size.ascender // 64, (-f.size.descender) // 64
 
+_DIGIT_RUN = re.compile(r'[0-9\u0660-\u0669\u06F0-\u06F9]+')
+
+def _has_arabic_letters(text):
+    return any(('\u0621' <= ch <= '\u06ff' and not ('\u0660' <= ch <= '\u06f9')) for ch in text)
+
 def shape(text, direction=None, script=None):
+    # HarfBuzz only shapes; it does NOT perform bidi reordering. Laying an
+    # RTL paragraph out monotonically would reverse embedded digit runs
+    # (220 -> visual 022). For RTL paragraphs, reverse each digit run in
+    # logical order first, so the run reads LTR (220 / 225) on screen.
+    # LTR contexts (phone number, digit-only tokens) are left untouched.
+    if direction != 'LTR':
+        stripped = text.strip()
+        digit_only = bool(stripped) and all(ch.isdigit() for ch in stripped.replace(' ', ''))
+        if digit_only:
+            direction = 'LTR'
+            if script is None:
+                script = 'Latn'
+        elif direction == 'RTL' or _has_arabic_letters(text):
+            text = _DIGIT_RUN.sub(lambda m: m.group(0)[::-1], text)
     buf = hb.Buffer()
     buf.add_str(text)
     if direction:
