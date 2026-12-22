@@ -1,0 +1,120 @@
+"""Proper HarfBuzz shaping + FreeType rendering for ColakFAnum.ttf.
+Colak has logical Arabic codepoints in cmap and relies on GSUB for
+initial/medial/final forms, so reshaped presentation forms (arabic_reshaper)
+render blank in PIL/ffmpeg. This module shapes with HarfBuzz (uharfbuzz)
+and rasterizes glyphs with FreeType, giving correctly connected Persian.
+"""
+import numpy as np
+import freetype
+import uharfbuzz as hb
+from PIL import Image, ImageFilter
+
+FONT_PATH = 'assets/fonts/ColakFAnum.ttf'
+_hb_blob = hb.Blob.from_file_path(FONT_PATH)
+_hb_face = hb.Face(_hb_blob)
+UPM = _hb_face.upem
+_hb_font = hb.Font(_hb_face)
+_hb_font.scale = (UPM, UPM)
+
+_face_cache = {}
+def _face(size):
+    if size not in _face_cache:
+        f = freetype.Face(FONT_PATH)
+        f.set_pixel_sizes(0, size)
+        _face_cache[size] = f
+    return _face_cache[size]
+
+def metrics(size):
+    f = _face(size)
+    return f.size.ascender // 64, (-f.size.descender) // 64
+
+def shape(text, direction=None, script=None):
+    buf = hb.Buffer()
+    buf.add_str(text)
+    if direction:
+        buf.direction = direction
+    if script:
+        buf.script = script
+    if not direction:
+        buf.guess_segment_properties()
+    hb.shape(_hb_font, buf)
+    return buf.glyph_infos, buf.glyph_positions
+
+def text_width(text, size, direction=None, script=None):
+    _, poss = shape(text, direction, script)
+    return sum(p.x_advance for p in poss) * (size / UPM)
+
+def text_mask(text, size, direction=None, script=None):
+    """Returns (mask L image, ink_width_px, baseline_y_in_mask). Mask is
+    tightly sized to advances with padding; ink starts at x=PAD."""
+    PAD = 24
+    face = _face(size)
+    asc, desc = metrics(size)
+    infos, poss = shape(text, direction, script)
+    scale = size / UPM
+    adv_total = sum(p.x_advance for p in poss) * scale
+    W = int(np.ceil(adv_total)) + 2 * PAD
+    H = asc + desc + 2 * PAD
+    mask = Image.new('L', (max(W, 1), max(H, 1)), 0)
+    baseline = PAD + asc
+    x = float(PAD)
+    for info, pos in zip(infos, poss):
+        gid = info.codepoint
+        face.load_glyph(gid, freetype.FT_LOAD_RENDER)
+        bmp = face.glyph.bitmap
+        bw, bh = bmp.width, bmp.rows
+        if bw > 0 and bh > 0:
+            gimg = Image.frombytes('L', (bw, bh), bytes(bmp.buffer))
+            gx = int(round(x + pos.x_offset * scale + face.glyph.bitmap_left))
+            gy = int(round(baseline - pos.y_offset * scale - face.glyph.bitmap_top))
+            mask.paste(gimg, (gx, gy), gimg)
+        x += pos.x_advance * scale
+    return mask, adv_total, baseline
+
+def _vgrad(w, h, stops):
+    ys = np.linspace(0, 1, h)
+    arr = np.zeros((h, w, 3), dtype=np.uint8)
+    xs = [s[0] for s in stops]
+    for c in range(3):
+        vals = np.interp(ys, xs, [s[1][c] for s in stops])
+        arr[:, :, c] = np.tile((vals * 255).astype(np.uint8)[:, None], (1, w))
+    return Image.fromarray(arr, 'RGB')
+
+GRADS = {
+    'gold':  [(0, (1.0, 0.92, 0.45)), (0.5, (1.0, 0.78, 0.0)), (1, (1.0, 0.58, 0.0))],
+    'white': [(0, (1.0, 1.0, 1.0)), (1, (0.90, 0.93, 1.0))],
+    'soft':  [(0, (1.0, 0.97, 0.88)), (1, (0.92, 0.94, 1.0))],
+}
+
+def make_text(text, size, mode='white', direction=None, script=None,
+              stroke=0, shadow_alpha=110, glow_alpha=0):
+    """Render text to RGBA element. Returns (img, baseline_y, ink_width, ink_left)."""
+    mask, tw, baseline = text_mask(text, size, direction, script)
+    pad = 26
+    W = mask.width + 2 * pad
+    H = mask.height + 2 * pad
+    pmask = Image.new('L', (W, H), 0)
+    pmask.paste(mask, (pad, pad))
+    if stroke > 0:
+        omask = pmask.filter(ImageFilter.MaxFilter(stroke * 2 + 1))
+    else:
+        omask = pmask
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if glow_alpha > 0:
+        ga = pmask.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * glow_alpha / 255))
+        gold_img = Image.new('RGBA', (W, H), (255, 190, 40, 255))
+        gold_img.putalpha(ga)
+        img.alpha_composite(gold_img, (0, 0))
+    if shadow_alpha > 0:
+        sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        sha = pmask.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * shadow_alpha / 255))
+        sh.putalpha(sha)
+        img.alpha_composite(sh, (0, 5))
+    if stroke > 0:
+        ol = Image.new('RGBA', (W, H), (10, 10, 16, 255))
+        ol.putalpha(omask)
+        img.alpha_composite(ol, (0, 0))
+    grad = _vgrad(W, H, GRADS[mode]).convert('RGBA')
+    grad.putalpha(pmask)
+    img.alpha_composite(grad, (0, 0))
+    return img, baseline + pad, tw, pad
