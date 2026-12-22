@@ -1,0 +1,222 @@
+You are a world-class commercial video editor, viral Instagram Reels director, 3D motion designer, colorist, and sound designer.
+Your mission is to turn our raw vertical shop video inside the connected GitHub repository (emdad_raw_part1.mp4 + emdad_raw_part2.mp4) into an explosive, ultra-high-retention, agency-grade Persian Instagram Reel (9:16, 1080x1920, 30fps, H.264/AAC) for امداد باتری ایرانیان (Chabahar, Iran) showcasing fresh new stock of Azar Battery 220Ah compact heavy-duty truck batteries.
+
+Shop name clarification: Use "امداد باتری ایرانیان" (or "امداد باتری ایرانیان چابهار") as the official brand name. The phrase "امداد باتری شبانه‌روزی چابهار" printed on the service van is the 24/7 service slogan.
+
+Think like a top-tier commercial editor using After Effects + Blender + DaVinci Resolve. Do NOT make a basic, flat, timid, or template-looking edit. Put maximum creative, visual, typographic, color-grading, 3D, and sound-design effort into every second.
+
+====================================================
+0. INPUT FILE ASSEMBLY (DO THIS FIRST)
+====================================================
+- The raw 64.096s video is split into 2 files inside the GitHub repo (to stay under GitHub's 25 MB web upload limit):
+  - emdad_raw_part1.mp4 (0.000s -> 31.634s)
+  - emdad_raw_part2.mp4 (31.634s -> 64.134s)
+- Losslessly join them first via ffmpeg:
+  printf "file 'emdad_raw_part1.mp4'\nfile 'emdad_raw_part2.mp4'\n" > list.txt
+  ffmpeg -y -f concat -safe 0 -i list.txt -c copy emdad_battery_rough_cut.mp4
+- Note: If you need to push large output videos back to GitHub and hit the 25 MB limit, either use Git LFS / Releases or split the final render cleanly under 25 MB.
+
+====================================================
+1. HARD RULE: 100% REAL FOOTAGE + PRO COLOR GRADE
+====================================================
+- Every single frame must show the real camera footage from emdad_battery_rough_cut.mp4.
+- NEVER delete the shot walking inside the shop (51.55s–55.04s).
+- Never replace camera footage with blank gradient slides or solid backgrounds.
+- Heavy, High-Class Commercial Color Grading: Aggressively refine contrast, brightness, gamma, shadows, highlights, clarity/micro-sharpening, and warm-gold vs cool-blue separation so the shop footage looks rich, crisp, cinematic, and expensive — never washed-out or flat.
+- Dynamic Camera Movement: Add energetic whip-zooms, smooth breathing push-ins, micro speed-ramps, subtle impact camera shakes (on heavy beats like ۲۲۰, یک وجب, ۲۲۵, جا نمیشن), and neon light-leak sweeps / directional flash wipes / subtle chromatic edge pops on beat changes.
+
+====================================================
+2. EXACT BRAND COLOR SYSTEM (STRICTLY MATCH)
+====================================================
+- Hero Metallic Yellow -> Orange Gradient (3D headlines, active keywords, key numbers, energy bars): #FFC800 -> #FF9500 (highlights up to #FFE238)
+- Electric Royal Blue Neon Accent (compatibility badges, truck rim-glow, cool highlights): #1D63FF -> #0D47A1
+- Crisp Pure White (primary readable subtitle text, specular rims): #FFFFFF
+- Dark Liquid-Glass / Obsidian Backing (subtitle & CTA containers — NO flat cardboard/plain rectangles!): #0B0E18 at 68–76% opacity, deep Gaussian backdrop blur (blur(16px)), subtle film-grain/noise texture, thin luminous border (1.5px solid rgba(255,200,0,0.55) or blue/green/red matching the active word), glossy curved top sheen, animated diagonal light-sweep shimmer, and soft drop shadow.
+- Status Accents (sparingly & punchy):
+  - Verified / Fit / Factory Green: #22C55E
+  - Alert / Does-Not-Fit / Warning Red: #E53935
+
+====================================================
+3. WORD-BY-WORD SYNC (AUTO-ALIGN FIRST, VERIFY SECOND)
+====================================================
+- STEP 1: If available, run your own word-level Persian auto-transcription (whisperx or faster-whisper, word_timestamps=True, language="fa") first to lock every syllable to the actual audio.
+- STEP 2: Cross-check against this verified 102-word acoustic-valley timestamp map (0.01s precision). Respect EVERY [PAUSE] — never rush subtitles early through silence, and never drop/skip any word:
+
+[0.000–2.010s: PAUSE]
+  2.00 ->  2.64 | دوستان
+  2.64 ->  3.01 | عزیز
+  3.01 ->  3.42 | براتون
+  3.42 ->  3.71 | یک
+  3.71 ->  3.88 | باتری
+  3.88 ->  4.60 | موجود
+  4.60 ->  4.92 | کردیم
+  4.92 ->  5.11 | ۲۲۰
+  5.11 ->  5.53 | آمپر
+[5.53–5.81s: PAUSE 0.28s]
+  5.81 ->  6.01 | از
+  6.01 ->  6.25 | برند
+  6.25 ->  6.48 | آذر
+  6.48 ->  6.84 | باتری
+[6.84–8.93s: PAUSE 2.09s]
+  8.93 ->  9.22 | این
+  9.22 ->  9.40 | باتری
+  9.40 -> 10.09 | فابریکی
+[10.09–11.19s: PAUSE 1.10s]
+ 11.19 -> 11.52 | کارخونه‌ای
+ 11.52 -> 11.83 | هستش
+[11.83–13.01s: PAUSE 1.18s]
+ 13.01 -> 13.27 | برای
+ 13.27 -> 13.92 | ماشین‌های
+ 13.98 -> 14.22 | کولر
+ 14.22 -> 14.38 | درجا
+ 14.38 -> 14.86 | دار
+ 14.86 -> 15.26 | استفاده
+ 15.26 -> 15.49 | میشه
+[15.49–17.54s: PAUSE 2.05s]
+ 17.54 -> 17.70 | این
+ 17.70 -> 18.45 | باتری
+ 18.45 -> 18.57 | هم
+ 18.61 -> 18.98 | الان
+ 18.98 -> 19.59 | تولید
+ 19.59 -> 19.95 | شرکت
+ 19.95 -> 20.25 | آذر
+ 20.25 -> 20.47 | هستش
+ 20.47 -> 20.84 | برای
+ 20.84 -> 21.58 | ماشین‌های
+ 21.58 -> 22.32 | سنگینی
+ 22.32 -> 22.49 | که
+ 22.51 -> 23.03 | کولر
+ 23.03 -> 23.53 | درجا
+ 23.53 -> 24.01 | دارن
+ 24.01 -> 24.80 | مخصوصاً
+ 24.80 -> 25.64 | اسکانیا
+ 25.64 -> 26.03 | که
+ 26.03 -> 26.78 | جاباتری
+ 26.78 -> 27.54 | کوچیکی
+ 27.54 -> 28.08 | داره
+ 28.08 -> 28.33 | یا
+ 28.33 -> 29.27 | باتری‌های
+ 29.27 -> 29.77 | بغل
+ 29.84 -> 30.52 | توضیح
+ 30.52 -> 30.91 | دیگه
+ 30.91 -> 31.31 | هم
+[31.31–31.95s: PAUSE 0.64s]
+ 31.95 -> 32.03 | به
+ 32.03 -> 32.42 | خدمت
+ 32.42 -> 32.99 | دوستان
+ 32.99 -> 33.27 | بدم
+ 33.27 -> 33.40 | این
+ 33.40 -> 33.79 | باتری
+ 33.79 -> 34.06 | بابت
+ 34.06 -> 34.34 | قالب
+ 34.34 -> 34.94 | کوچیک
+ 34.94 -> 35.29 | داشتنش
+ 35.43 -> 35.51 | یک
+ 35.51 -> 35.63 | وجب
+ 35.63 -> 36.16 | قالب
+ 36.16 -> 36.50 | باتری
+ 36.50 -> 36.68 | هستش
+[36.68–37.47s: PAUSE 0.79s]
+ 37.47 -> 37.78 | ۲۲۰
+ 37.78 -> 38.01 | آمپر
+ 38.01 -> 38.19 | به
+ 38.19 -> 38.59 | شما
+ 38.59 -> 38.84 | توان
+ 38.84 -> 39.15 | میده
+[39.15–40.19s: PAUSE 1.04s]
+ 40.19 -> 40.57 | برای
+ 40.57 -> 41.04 | ماشین‌هایی
+ 41.04 -> 41.15 | که
+ 41.19 -> 41.84 | کولر
+ 41.84 -> 42.33 | درجا
+ 42.33 -> 42.82 | دارن
+ 42.88 -> 43.80 | فوتون
+ 43.94 -> 45.09 | جاباتری‌شون
+ 45.09 -> 46.04 | کوچیکه
+ 46.04 -> 46.55 | الان
+ 46.55 -> 47.11 | باتری
+[47.11–48.03s: PAUSE 0.92s]
+ 48.03 -> 48.35 | ۲۲۵
+ 48.35 -> 48.78 | آمپر
+[48.78–49.07s: PAUSE 0.29s]
+ 49.07 -> 49.15 | هم
+ 49.15 -> 49.49 | که
+ 49.49 -> 49.67 | شما
+[49.67–49.86s: PAUSE 0.19s]
+ 49.86 -> 50.35 | ببینید
+[50.35–51.21s: PAUSE 0.86s]
+ 51.21 -> 51.38 | جا
+ 51.38 -> 51.56 | نمیشن
+[51.56–55.04s: PAUSE 3.48s — walk into shop]
+ 55.04 -> 55.29 | موجود
+ 55.29 -> 55.65 | کردیم
+[55.65–55.90s: PAUSE 0.25s]
+ 55.90 -> 56.37 | مجموعه
+ 56.37 -> 56.84 | امداد
+ 56.84 -> 57.42 | باتری
+ 57.42 -> 58.06 | براتون
+ 58.06 -> 58.42 | تعداد
+ 58.42 -> 59.04 | بالا
+ 59.04 -> 59.41 | شارژ
+ 59.41 -> 59.81 | کردیم
+[59.83–61.00s: closing / outro words]
+
+====================================================
+4. MASSIVE, ULTRA-BOLD PERSIAN TYPOGRAPHY & FONTS
+====================================================
+- Strict RTL shaping (dir="rtl", full HarfBuzz/FriBidi ligature shaping — 100% connected letters, never reversed or disconnected).
+- Use BIG, THICK, CHUNKY, DOMINANT typography — hero numbers and keywords (۲۲۰, آذر باتری, اسکانیا, یک وجب, ۲۲۵, جا نمیشن) should punch 1.25x–1.5x larger with spring overshoot + subtle motion blur.
+- MANDATORY FONT PRIORITY (download/load in this EXACT order — NEVER settle for thin/default fonts):
+  1. کولاک (Colak / Kolak)
+  2. هستی (Hasti)
+  3. کنار (Kenaar / Kenar)
+  4. گفته (Gofteh)
+- Use crisp Persian numerals everywhere (۲۲۰, ۲۲۵, ۱۲V, ۰۹۳۷۸۳۳۰۰۹۶).
+- Momentary 3D In-Scene Surface-Tracked Text: On key moments (including the interior shop pan at 55s–64s and 1–2 outdoor hero beats), project bold metallic 3D perspective-tracked text (۲۲۰ آمپر, آذر باتری) onto real walls/stacks with natural contact shadows and depth.
+
+====================================================
+5. REAL AZAR BATTERY BRANDING & TEXTURED LOGO
+====================================================
+- Fetch the official Azar Battery (آذر باتری) logo & profile image and extract its real brand color palette.
+- Top-to-Bottom Elastic Drop: Animate the official Azar Battery icon dropping in from the top edge with elastic momentum, motion blur trail, glowing impact ring, and metallic landing SFX.
+- Logo Inside Subtitle Box: Place the official Azar Battery icon inside the subtitle container right next to the word «آذر باتری».
+- Logo-Textured Word Fill: Mask/clip the actual texture & color gradient of Azar Battery's official profile/logo directly inside the letters of «آذر باتری».
+- Include a classy, subtle top brand credit / Story-Repost badge during intro & brand mention so Azar Battery's official Instagram page has a great reason to Add to Story.
+- STRICT EXCLUSION: Do NOT write «پخش تخصصی آذر باتری» anywhere (this is fresh new stock / بار جدید!). Use «بار جدید رسید» or «موجودی جدید آذر باتری».
+
+====================================================
+6. DIVERSE, PHOTOREALISTIC 3D OBJECTS (ZERO ENGLISH!)
+====================================================
+- Generate/fetch many unique, non-repetitive, photorealistic 3D cutouts (NO cheap cartoonish icons, NO English text like "QUALITY GUARANTEE"!):
+  - Heavy-duty commercial battery (یک باتری / ۲۲۰)
+  - Official Azar Battery logo & textured emblem (آذر باتری)
+  - Clean icon-only or Persian-labeled factory verified seal (فابریکی / کارخونه‌ای)
+  - Realistic frosted icy turbine / snowflake cooling unit (کولر درجا)
+  - Photorealistic Scania heavy semi-truck (اسکانیا)
+  - Photorealistic Foton / Dima heavy truck (فوتون / ماشین‌های سنگین)
+  - Precision brushed-metal caliper / tape measure (قالب کوچیک / یک وجب)
+  - Liquid-gold high-voltage electric arc / energy core (۲۲۰ آمپر توان)
+  - Heavy 3D metallic red warning X + shockwave pulse (۲۲۵ آمپر... جا نمیشن)
+  - Industrial pallet stack of fresh shrink-wrapped batteries (تعداد بالا شارژ کردیم)
+  - Luxury 24/7 metallic phone & neon clock icon (ارسال شبانه‌روزی)
+
+====================================================
+7. SCENE BEATS, OUTRO CTA & LAYERED SFX
+====================================================
+- 0:00–0:07 Hook: Push-in zoom, Azar Battery brand credit bar + top-to-bottom logo drop, bold 3D gold headline «۲۲۰ آمپر فشرده آذر» + glowing red tag «موجود شد».
+- 0:08–0:15 Factory Fit: Green #22C55E glass tag «فابریک کارخانه‌ای» positioned clear of the battery sticker.
+- 0:17–0:31 Heavy Trucks & AC: Electric blue #1D63FF neon glass badge «اسکانیا ، دیما ، کولر درجا» with floating Scania & icy cooling turbine cutouts.
+- 0:32–0:39 Hand-Span Proof: Glowing #FFC800 measurement bracket beside the battery edge (NEVER covering the hand) + 3D caliper + «یک وجب قالب باتری ، ۲۲۰ آمپر توان».
+- 0:40–0:52 Foton & 225Ah Comparison: Split top glass pills: red «۲۲۵ معمولی: جا نمی‌شود» & green/gold «۲۲۰ فشرده آذر: فیت و استاندارد».
+- 0:55–1:04 Shop Interior & Outro CTA: 3D wall-tracked «۲۲۰ آمپر / آذر باتری» + sleek luxury dark obsidian glass CTA card:
+  - «امداد باتری ایرانیان چابهار»
+  - «بار جدید رسید ، ارسال شبانه‌روزی» (NO "پخش تخصصی"!)
+  - Oversized metallic gold #FFC800 -> #FF9500 phone number: 09378330096
+- Layered Studio SFX: Normalize voice (loudnorm=I=-15.5:TP=-1.5:LRA=10). Layer tactile SFX matched to EVERY 3D object pop, logo drop, neon sweep, transition, and impact (sub-bass thumps, risers, whip-whooshes, electric zaps, metallic clicks, impact slam on جا نمیشن, closing chime) — voice ALWAYS loud and crystal clear.
+
+====================================================
+8. FINAL QA CHECKS
+====================================================
+- ZERO skipped words, ZERO drift through pauses, ZERO tofu boxes, ZERO reversed/broken Persian, ZERO English text on badges, ZERO black frames, ZERO clipped or overlapping text over the battery label/hand.
+- Keep captions safely inside the Instagram Reels UI lower-third safe zone.
+- Export clean H.264/AAC MP4 (+faststart) and visually verify representative frames before delivering.
