@@ -81,9 +81,17 @@ def _vgrad(w, h, stops):
     return Image.fromarray(arr, 'RGB')
 
 GRADS = {
-    'gold':  [(0, (1.0, 0.92, 0.45)), (0.5, (1.0, 0.78, 0.0)), (1, (1.0, 0.58, 0.0))],
-    'white': [(0, (1.0, 1.0, 1.0)), (1, (0.90, 0.93, 1.0))],
+    # metallic gold built on brand accent #FFD036
+    'gold':  [(0, (1.0, 0.95, 0.62)), (0.45, (1.0, 0.82, 0.21)), (0.75, (1.0, 0.72, 0.08)), (1, (0.92, 0.58, 0.04))],
+    # chrome white for normal words
+    'white': [(0, (1.0, 1.0, 1.0)), (0.55, (0.96, 0.97, 1.0)), (1, (0.84, 0.88, 0.98))],
     'soft':  [(0, (1.0, 0.97, 0.88)), (1, (0.92, 0.94, 1.0))],
+    # electric blue #2D7DFF family
+    'blue':  [(0, (0.55, 0.80, 1.0)), (0.5, (0.18, 0.49, 1.0)), (1, (0.06, 0.30, 0.82))],
+    # bright green (new-stock / verified accent)
+    'green': [(0, (0.62, 1.0, 0.72)), (0.5, (0.20, 0.85, 0.42)), (1, (0.08, 0.62, 0.30))],
+    # Azar official red #E5242B metallic
+    'red':   [(0, (1.0, 0.52, 0.48)), (0.5, (0.90, 0.14, 0.17)), (1, (0.64, 0.07, 0.11))],
 }
 
 def make_text(text, size, mode='white', direction=None, script=None,
@@ -105,7 +113,12 @@ def make_text(text, size, mode='white', direction=None, script=None,
         gold_img = Image.new('RGBA', (W, H), (255, 190, 40, 255))
         gold_img.putalpha(ga)
         img.alpha_composite(gold_img, (0, 0))
+    # multi-layer soft shadow (wide ambient + tighter contact shadow)
     if shadow_alpha > 0:
+        sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        sha = pmask.filter(ImageFilter.GaussianBlur(13)).point(lambda v: int(v * shadow_alpha * 0.38 / 255))
+        sh.putalpha(sha)
+        img.alpha_composite(sh, (0, 9))
         sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         sha = pmask.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * shadow_alpha / 255))
         sh.putalpha(sha)
@@ -114,6 +127,12 @@ def make_text(text, size, mode='white', direction=None, script=None,
         ol = Image.new('RGBA', (W, H), (10, 10, 16, 255))
         ol.putalpha(omask)
         img.alpha_composite(ol, (0, 0))
+    # subtle top rim-light edge (1px upward-shifted bright mask under the fill)
+    shifted = Image.new('L', (W, H), 0)
+    shifted.paste(pmask.crop((0, 1, W, H)), (0, 0))
+    rim = Image.new('RGBA', (W, H), (255, 255, 255, 0))
+    rim.putalpha(shifted.point(lambda v: int(v * 0.55)))
+    img.alpha_composite(rim, (0, 0))
     grad = _vgrad(W, H, GRADS[mode]).convert('RGBA')
     grad.putalpha(pmask)
     img.alpha_composite(grad, (0, 0))
