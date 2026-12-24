@@ -1,0 +1,4 @@
+# Godot 4 editor cache (فولدر ساخته‌شده توسط ویرایشگر Godot)
+.godot/
+crystal-isles/.godot/
+*.tmp
