@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- آیکون «بقالی کوچیک» — مغازه کوچک با سردر راه راه -->
+  <rect width="128" height="128" rx="24" fill="#f6efe2"/>
+  <!-- سردر راه‌راه -->
+  <path d="M16 40 L112 40 L112 58 Q64 70 16 58 Z" fill="#e05b4b"/>
+  <path d="M16 40 L112 40 L112 48 L16 48 Z" fill="#f2f0e6" opacity="0.65"/>
+  <!-- بدنه مغازه -->
+  <rect x="22" y="58" width="84" height="52" fill="#8a5a34"/>
+  <!-- ویترین -->
+  <rect x="30" y="66" width="30" height="26" rx="4" fill="#bfe3ef"/>
+  <rect x="70" y="66" width="28" height="44" rx="3" fill="#6b4226"/>
+  <!-- شیشه ویترین + جعبه کالا -->
+  <rect x="34" y="72" width="22" height="14" rx="2" fill="#ffd66b"/>
+  <!-- بساط آبمیوه -->
+  <circle cx="45" cy="100" r="7" fill="#ff9a3c"/>
+  <circle cx="60" cy="102" r="6" fill="#7ec850"/>
+</svg>
